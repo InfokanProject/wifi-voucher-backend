@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 enum VoucherStatus {
@@ -32,6 +33,13 @@ enum PaymentStatus {
   FAILED
   EXPIRED
   REFUNDED
+}
+
+enum ProvisioningJobStatus {
+  PENDING
+  LEASED
+  DONE
+  FAILED
 }
 
 enum PaymentMethod {
@@ -101,9 +109,10 @@ model Order {
   createdAt          DateTime    @default(now())
   updatedAt          DateTime    @updatedAt
 
-  package  Package   @relation(fields: [packageId], references: [id])
-  voucher  Voucher?  @relation(fields: [voucherId], references: [id])
-  payments Payment[]
+  package          Package           @relation(fields: [packageId], references: [id])
+  voucher          Voucher?          @relation(fields: [voucherId], references: [id])
+  payments         Payment[]
+  provisioningJobs ProvisioningJob[]
 
   @@index([status, createdAt])
   @@index([packageId, status])
@@ -170,4 +179,25 @@ model WebhookEvent {
   @@unique([provider, eventId])
   @@index([provider, createdAt])
   @@map("webhook_events")
+}
+
+model ProvisioningJob {
+  id         String                @id @default(uuid()) @db.Uuid
+  orderId    String                @db.Uuid
+  type       String                @db.VarChar(40)
+  username   String                @db.VarChar(64)
+  password   String                @db.VarChar(128)
+  profile    String                @db.VarChar(64)
+  status     ProvisioningJobStatus @default(PENDING)
+  attempts   Int                   @default(0)
+  leaseUntil DateTime?
+  result     String?               @db.Text
+  createdAt  DateTime              @default(now())
+  updatedAt  DateTime              @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, type])
+  @@index([status, leaseUntil])
+  @@map("provisioning_jobs")
 }
