@@ -1,4 +1,3 @@
-
 import { FastifyInstance } from "fastify";
 import { prisma } from "../../lib/prisma";
 import { generateVoucherCode } from "../../utils/voucher-generator";
@@ -62,14 +61,19 @@ export async function voucherRoutes(app: FastifyInstance) {
       const created = [];
 
       for (let i = 0; i < quantity; i++) {
-        let code = generateVoucherCode();
+        let code = generateVoucherCode(pkg.code);
 
         while (
-          await prisma.voucher.findUnique({
-            where: { code }
+          await prisma.voucher.findFirst({
+            where: {
+              code: {
+                equals: code,
+                mode: "insensitive"
+              }
+            }
           })
         ) {
-          code = generateVoucherCode();
+          code = generateVoucherCode(pkg.code);
         }
 
         created.push({

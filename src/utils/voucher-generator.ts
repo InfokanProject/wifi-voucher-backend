@@ -1,13 +1,25 @@
 import crypto from "node:crypto";
 
-export function generateVoucherCode(length = 8): string {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const bytes = crypto.randomBytes(length);
-  let code = "";
+const DIGITS = "0123456789";
+const LETTERS = "abcdefghijklmnopqrstuvwxyz";
 
-  for (let i = 0; i < length; i++) {
-    code += alphabet[bytes[i] % alphabet.length];
+function randomChar(characters: string): string {
+  const index = crypto.randomInt(0, characters.length);
+  return characters[index];
+}
+
+export function generateVoucherCode(packageCode: string): string {
+  if (!/^[A-Z0-9]{1,10}$/.test(packageCode)) {
+    throw new Error("Kode paket tidak valid.");
   }
 
-  return code;
+  let suffix = "";
+
+  for (let i = 0; i < 4; i++) {
+    suffix += randomChar(DIGITS);
+  }
+
+  suffix += randomChar(LETTERS);
+
+  return `${packageCode}${suffix}`;
 }
