@@ -191,6 +191,7 @@ model ProvisioningJob {
   status     ProvisioningJobStatus @default(PENDING)
   attempts   Int                   @default(0)
   leaseUntil DateTime?
+  leaseToken String?                @db.Uuid
   result     String?               @db.Text
   createdAt  DateTime              @default(now())
   updatedAt  DateTime              @updatedAt

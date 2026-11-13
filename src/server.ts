@@ -121,17 +121,23 @@ app.listen({ host: env.HOST, port: env.PORT })
       `WiFi Voucher Backend running at http://localhost:${env.PORT}`
     );
 
-    await Promise.all([
-      runActivationSync(),
-      runVoucherExpiration(),
-      runOrderExpiration(),
-      runOrderRecovery(),
-    ]);
+    if (env.ENABLE_SCHEDULERS) {
+      app.log.info("Scheduler diaktifkan");
 
-    setInterval(runActivationSync, ACTIVATION_SYNC_INTERVAL);
-    setInterval(runVoucherExpiration, VOUCHER_EXPIRATION_INTERVAL);
-    setInterval(runOrderExpiration, ORDER_EXPIRATION_INTERVAL);
-    setInterval(runOrderRecovery, ORDER_RECOVERY_INTERVAL);
+      await Promise.all([
+        runActivationSync(),
+        runVoucherExpiration(),
+        runOrderExpiration(),
+        runOrderRecovery(),
+      ]);
+
+      setInterval(runActivationSync, ACTIVATION_SYNC_INTERVAL);
+      setInterval(runVoucherExpiration, VOUCHER_EXPIRATION_INTERVAL);
+      setInterval(runOrderExpiration, ORDER_EXPIRATION_INTERVAL);
+      setInterval(runOrderRecovery, ORDER_RECOVERY_INTERVAL);
+    } else {
+      app.log.info("Scheduler dinonaktifkan melalui ENABLE_SCHEDULERS");
+    }
   })
   .catch(async (error) => {
     app.log.error(error);

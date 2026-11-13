@@ -1811,12 +1811,14 @@ rawResponse: verifiedRawResponse as any,        },
       }
 
       return {
-        message: "Pembayaran dan fulfillment berhasil",
+        message: "Pembayaran berhasil. Provisioning masuk antrean MikroTik.",
         orderId: fulfillmentResult.order.id,
         orderNumber: fulfillmentResult.order.orderNumber,
         orderStatus: fulfillmentResult.order.status,
         paymentStatus: paymentResult.payment.status,
-        mikrotikCreated: fulfillmentResult.mikrotikCreated,
+        queued: fulfillmentResult.queued,
+        jobId: fulfillmentResult.jobId,
+        jobStatus: fulfillmentResult.jobStatus,
         voucher: {
           code: fulfillmentResult.voucher!.code,
           status: fulfillmentResult.voucher!.status,

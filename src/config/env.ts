@@ -2,6 +2,13 @@
 import "dotenv/config";
 
 const mikrotikMode = process.env.MIKROTIK_MODE ?? "real";
+const schedulerRaw = process.env.ENABLE_SCHEDULERS ?? "false";
+
+if (schedulerRaw !== "true" && schedulerRaw !== "false") {
+  throw new Error(
+    'ENABLE_SCHEDULERS harus bernilai "true" atau "false".'
+  );
+}
 const midtransProductionRaw =
   process.env.MIDTRANS_IS_PRODUCTION ?? "false";
 
@@ -22,9 +29,12 @@ if (
 
 export const env = {
   DATABASE_URL: process.env.DATABASE_URL ?? "",
+  DIRECT_URL: process.env.DIRECT_URL ?? "",
+  SUPABASE_CA_CERT_PATH: process.env.SUPABASE_CA_CERT_PATH ?? ".certs/supabase-prod-ca.crt",
   PORT: Number(process.env.PORT ?? 3000),
   HOST: process.env.HOST ?? "0.0.0.0",
   NODE_ENV: process.env.NODE_ENV ?? "development",
+  ENABLE_SCHEDULERS: schedulerRaw === "true",
   PUBLIC_APP_URL: (process.env.PUBLIC_APP_URL ?? "").trim().replace(/\/+$/, ""),
 
   MIKROTIK_MODE: mikrotikMode as "real" | "simulator",
@@ -51,6 +61,10 @@ export const env = {
   ADMIN_PASSWORD: process.env.ADMIN_PASSWORD ?? "",
   SESSION_SECRET: process.env.SESSION_SECRET ?? "",
 };
+
+if (!env.DIRECT_URL) {
+  throw new Error("DIRECT_URL belum di-set.");
+}
 
 if (!env.DATABASE_URL) {
   throw new Error("DATABASE_URL belum di-set.");

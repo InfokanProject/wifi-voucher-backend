@@ -8,6 +8,7 @@ dist/
 *.bak
 src/scripts/
 # File cadangan lokal
-*.bak
 *.backup
 *.backup-*
+.certs/
+*.bak-*

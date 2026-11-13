@@ -1,8 +1,28 @@
 import { Pool, type PoolClient } from "pg";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { env } from "../config/env";
 
+const directDatabaseUrl = new URL(env.DIRECT_URL);
+directDatabaseUrl.searchParams.delete("sslmode");
+
+const isSupabaseDatabase =
+  directDatabaseUrl.hostname.endsWith(".supabase.com") ||
+  directDatabaseUrl.hostname.endsWith(".supabase.co");
+
+const ssl = isSupabaseDatabase
+  ? {
+      ca: readFileSync(
+        resolve(process.cwd(), env.SUPABASE_CA_CERT_PATH),
+        "utf8"
+      ),
+      rejectUnauthorized: true,
+    }
+  : undefined;
+
 const pool = new Pool({
-  connectionString: env.DATABASE_URL,
+  connectionString: directDatabaseUrl.toString(),
+  ...(ssl ? { ssl } : {}),
   max: 10,
   connectionTimeoutMillis: 5000,
   idleTimeoutMillis: 30000,
